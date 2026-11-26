@@ -1,0 +1,58 @@
+name: Islamic Jibon Bangla Voiceover
+
+on:
+  workflow_dispatch:
+    inputs:
+      script_path:
+        description: "Bangla script file path inside the repository"
+        required: true
+        default: "voiceover/script.txt"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  generate-voiceover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install free TTS tool
+        run: python -m pip install --upgrade edge-tts
+
+      - name: Generate Bangla MP3
+        env:
+          SCRIPT_PATH: ${{ inputs.script_path }}
+        run: |
+          set -euo pipefail
+          if [ ! -f "$SCRIPT_PATH" ]; then
+            echo "Script file not found: $SCRIPT_PATH"
+            exit 1
+          fi
+          if [ ! -s "$SCRIPT_PATH" ]; then
+            echo "Script file is empty: $SCRIPT_PATH"
+            exit 1
+          fi
+          mkdir -p output
+          edge-tts \
+            --voice "bn-BD-PradeepNeural" \
+            --rate="-10%" \
+            --pitch="-10Hz" \
+            --file "$SCRIPT_PATH" \
+            --write-media "output/islamic-jibon-voiceover.mp3"
+
+      - name: Save MP3 as downloadable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: islamic-jibon-bangla-voiceover
+          path: output/islamic-jibon-voiceover.mp3
+          if-no-files-found: error
+          retention-days: 7
