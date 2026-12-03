@@ -1,0 +1,59 @@
+name: Islamic Jibon — Directing Plan
+
+on:
+  workflow_dispatch:
+    inputs:
+      script_path:
+        description: "Path to the Bengali script inside this repository"
+        required: true
+        default: "voiceover/script.txt"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: islamic-jibon-directing-plan
+  cancel-in-progress: false
+
+jobs:
+  build-directing-plan:
+    name: Build editable 2D scene-direction draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate script path
+        env:
+          SCRIPT_PATH: ${{ inputs.script_path }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          p = Path(os.environ["SCRIPT_PATH"])
+          if p.is_absolute() or ".." in p.parts:
+              raise SystemExit("Use a repository-relative script path without '..'.")
+          if not p.is_file() or p.stat().st_size == 0:
+              raise SystemExit(f"Script is missing or empty: {p}")
+          PY
+
+      - name: Generate directing plan
+        env:
+          SCRIPT_PATH: ${{ inputs.script_path }}
+        run: |
+          python scripts/build_directing_plan.py --input "$SCRIPT_PATH" --output output/islamic-jibon-directing-plan.md
+
+      - name: Save storyboard as downloadable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: islamic-jibon-directing-plan
+          path: output/islamic-jibon-directing-plan.md
+          if-no-files-found: error
+          retention-days: 7
