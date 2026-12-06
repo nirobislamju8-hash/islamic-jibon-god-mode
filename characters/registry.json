@@ -1,0 +1,16 @@
+{
+  "_note": "Registry only. This file does NOT describe or define any character's appearance. Appearance comes exclusively from the owner-approved reference files listed under reference_files. Never invent, recreate, or edit approved designs.",
+  "characters": [
+    {
+      "id": "IJ-MY-001",
+      "name": "NIROB",
+      "aliases": ["NIROB", "Nirob", "নিরব"],
+      "status": "approved_by_owner__reference_file_not_yet_uploaded",
+      "reference_files": []
+    },
+    { "id": "TBD", "name": "Ma", "aliases": [], "status": "id_and_reference_pending_owner", "reference_files": [] },
+    { "id": "TBD", "name": "Baba", "aliases": [], "status": "id_and_reference_pending_owner", "reference_files": [] },
+    { "id": "TBD", "name": "Imam Shaheb", "aliases": [], "status": "id_and_reference_pending_owner", "reference_files": [] },
+    { "id": "TBD", "name": "Chhoto Bon", "aliases": [], "status": "id_and_reference_pending_owner", "reference_files": [] }
+  ]
+}
